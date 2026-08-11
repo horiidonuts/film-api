@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: film-api
+
+tmdb:
+  base-url: https://api.themoviedb.org/3
+  token: ${TMDB_TOKEN}
