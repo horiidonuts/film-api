@@ -1,12 +1,15 @@
 package com.horii.film_api.service;
 
+import com.horii.film_api.dto.CastMemberDto;
+import com.horii.film_api.dto.FilmDetailDto;
 import com.horii.film_api.dto.FilmSummaryDto;
 import com.horii.film_api.dto.SearchResultDto;
-import com.horii.film_api.tmdb.TmdbSearchResponse;
-import com.horii.film_api.tmdb.TmdbFilm;
+import com.horii.film_api.tmdb.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+
+import static java.util.stream.Collectors.toList;
 
 
 @Service
@@ -56,6 +59,64 @@ public class FilmService {
                 film.voteAverage(),
                 film.releaseDate(),
                 posterUrl
+        );
+    }
+
+    private FilmDetailDto transformTmdbDetail(TmdbMovieDetail movieDetail){
+        String posterUrl = movieDetail.posterPath() == null
+                ? null
+                :"https://image.tmdb.org/t/p/w500" + movieDetail.posterPath();
+
+        var genreNames = movieDetail.genres().stream()
+                .map(TmdbGenre::name)
+                .toList();
+
+        var castList = movieDetail.credits().cast().stream()
+                .limit(10)
+                .map(this::transformCast)
+                .toList();
+
+        return new FilmDetailDto(
+                movieDetail.id(),
+                movieDetail.title(),
+                movieDetail.originalTitle(),
+                movieDetail.voteAverage(),
+                movieDetail.releaseDate(),
+                posterUrl,
+                movieDetail.imdbId(),
+                movieDetail.overview(),
+                movieDetail.runtime(),
+                movieDetail.tagline(),
+                genreNames,
+                castList
+        );
+    }
+
+    public FilmDetailDto detay(int id){
+        var answer = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                    .path("/movie/" + id)
+                    .queryParam("append_to_response", "credits")
+                    .queryParam("language", "tr-TR")
+                    .build())
+                .retrieve()
+                .body(TmdbMovieDetail.class);
+
+        if (answer == null){
+            return null;
+        }
+
+        return transformTmdbDetail(answer);
+    }
+
+    private CastMemberDto transformCast(TmdbCastMember member){
+        String profileUrl = member.profilePath() == null
+                ? null
+                :"https://image.tmdb.org/t/p/w185" + member.profilePath();
+        return new CastMemberDto(
+                member.name(),
+                member.character(),
+                profileUrl
         );
     }
 }
