@@ -3,11 +3,13 @@ package com.horii.film_api.controller;
 import com.horii.film_api.dto.FilmDetailDto;
 import com.horii.film_api.dto.SearchResultDto;
 import com.horii.film_api.service.FilmService;
-import com.horii.film_api.tmdb.TmdbSearchResponse;
-import org.apache.coyote.Response;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.NotBlank;
 
+@Validated
 @RestController
 @RequestMapping("/api/filmler")
 public class FilmController {
@@ -19,7 +21,7 @@ public class FilmController {
     }
 
     @GetMapping("/ara")
-    public ResponseEntity<SearchResultDto> ara(@RequestParam String query) {
+    public ResponseEntity<SearchResultDto> ara(@RequestParam @NotBlank String query) {
         return ResponseEntity.ok(filmService.ara(query));
     }
 
@@ -29,6 +31,12 @@ public class FilmController {
         if (film == null){
             return ResponseEntity.notFound().build();
         }
+        return ResponseEntity.ok(film);
+    }
+
+    @GetMapping("/populer")
+    public ResponseEntity<SearchResultDto> populer() {
+        var film = filmService.populer();
         return ResponseEntity.ok(film);
     }
 }

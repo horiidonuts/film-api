@@ -24,8 +24,6 @@ public class FilmService {
                 .baseUrl(baseUrl)
                 .defaultHeader("Authorization", "Bearer " + token)
                 .build();
-        System.out.println("TOKEN UZUNLUK: " + (token == null ? "NULL" : token.length()));
-        System.out.println("[" + token + "]");
     }
 
     public SearchResultDto ara(String sorgu) {
@@ -37,7 +35,9 @@ public class FilmService {
                         .build())
                 .retrieve()
                 .body(TmdbSearchResponse.class);
-        var createdList = answer.results().stream().map(this::transform).toList();
+        var createdList = answer.results().stream()
+                .map(this::transform)
+                .toList();
 
         return new SearchResultDto(
                 answer.page(),
@@ -62,7 +62,7 @@ public class FilmService {
         );
     }
 
-    private FilmDetailDto transformTmdbDetail(TmdbMovieDetail movieDetail){
+    private FilmDetailDto transformTmdbDetail(TmdbMovieDetail movieDetail) {
         String posterUrl = movieDetail.posterPath() == null
                 ? null
                 :"https://image.tmdb.org/t/p/w500" + movieDetail.posterPath();
@@ -92,7 +92,7 @@ public class FilmService {
         );
     }
 
-    public FilmDetailDto detay(int id){
+    public FilmDetailDto detay(int id) {
         var answer = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                     .path("/movie/" + id)
@@ -102,14 +102,10 @@ public class FilmService {
                 .retrieve()
                 .body(TmdbMovieDetail.class);
 
-        if (answer == null){
-            return null;
-        }
-
         return transformTmdbDetail(answer);
     }
 
-    private CastMemberDto transformCast(TmdbCastMember member){
+    private CastMemberDto transformCast(TmdbCastMember member) {
         String profileUrl = member.profilePath() == null
                 ? null
                 :"https://image.tmdb.org/t/p/w185" + member.profilePath();
@@ -117,6 +113,27 @@ public class FilmService {
                 member.name(),
                 member.character(),
                 profileUrl
+        );
+    }
+
+    public SearchResultDto populer() {
+        var answer = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/movie/popular")
+                        .queryParam("language", "tr-TR")
+                        .build())
+                .retrieve()
+                .body(TmdbPopularResponse.class);
+
+        var createdList = answer.results().stream()
+                .map(this::transform)
+                .toList();
+
+        return new SearchResultDto(
+                answer.page(),
+                answer.totalPages(),
+                answer.totalResults(),
+                createdList
         );
     }
 }
