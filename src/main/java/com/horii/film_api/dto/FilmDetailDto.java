@@ -9,6 +9,7 @@ public record FilmDetailDto(
         double avgScore,
         String releaseDate,
         String posterUrl,
+        String posterPath,
         String imdbId,
         String overview,
         Integer runtime,

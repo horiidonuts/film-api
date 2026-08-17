@@ -2,7 +2,7 @@ package com.horii.film_api.dto;
 
 import java.util.List;
 
-public record SearchResultDto(
+public record PagedFilmResponse(
         int page,
         int totalPages,
         int totalResults,

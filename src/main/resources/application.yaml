@@ -1,7 +1,13 @@
 spring:
   application:
     name: film-api
+  mongodb:
+    uri: mongodb://localhost:27017/filmapi
+  data:
+    mongodb:
+      auto-index-creation: true
 
 tmdb:
   base-url: https://api.themoviedb.org/3
+  image-base-url: https://image.tmdb.org/t/p
   token: ${TMDB_TOKEN}

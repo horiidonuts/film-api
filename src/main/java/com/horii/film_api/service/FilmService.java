@@ -3,30 +3,31 @@ package com.horii.film_api.service;
 import com.horii.film_api.dto.CastMemberDto;
 import com.horii.film_api.dto.FilmDetailDto;
 import com.horii.film_api.dto.FilmSummaryDto;
-import com.horii.film_api.dto.SearchResultDto;
+import com.horii.film_api.dto.PagedFilmResponse;
 import com.horii.film_api.tmdb.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-
-import static java.util.stream.Collectors.toList;
 
 
 @Service
 public class FilmService {
 
     private final RestClient restClient;
+    private final String imageUrl;
 
     public FilmService(
             @Value("${tmdb.base-url}") String baseUrl,
+            @Value("${tmdb.image-base-url}") String imageUrl,
             @Value("${tmdb.token}") String token) {
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
                 .defaultHeader("Authorization", "Bearer " + token)
                 .build();
+        this.imageUrl = imageUrl;
     }
 
-    public SearchResultDto ara(String sorgu) {
+    public PagedFilmResponse search(String sorgu) {
         var answer = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/search/movie")
@@ -39,7 +40,7 @@ public class FilmService {
                 .map(this::transform)
                 .toList();
 
-        return new SearchResultDto(
+        return new PagedFilmResponse(
                 answer.page(),
                 answer.totalPages(),
                 answer.totalResults(),
@@ -50,7 +51,7 @@ public class FilmService {
     private FilmSummaryDto transform(TmdbFilm film) {
         String posterUrl = film.posterPath() == null
                 ? null
-                : "https://image.tmdb.org/t/p/w500" + film.posterPath();
+                : imageUrl + film.posterPath();
 
         return new FilmSummaryDto(
                 film.id(),
@@ -65,7 +66,7 @@ public class FilmService {
     private FilmDetailDto transformTmdbDetail(TmdbMovieDetail movieDetail) {
         String posterUrl = movieDetail.posterPath() == null
                 ? null
-                :"https://image.tmdb.org/t/p/w500" + movieDetail.posterPath();
+                : imageUrl + "/w500" + movieDetail.posterPath();
 
         var genreNames = movieDetail.genres().stream()
                 .map(TmdbGenre::name)
@@ -83,6 +84,7 @@ public class FilmService {
                 movieDetail.voteAverage(),
                 movieDetail.releaseDate(),
                 posterUrl,
+                movieDetail.posterPath(),
                 movieDetail.imdbId(),
                 movieDetail.overview(),
                 movieDetail.runtime(),
@@ -92,7 +94,7 @@ public class FilmService {
         );
     }
 
-    public FilmDetailDto detay(int id) {
+    public FilmDetailDto detail(int id) {
         var answer = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                     .path("/movie/" + id)
@@ -108,7 +110,7 @@ public class FilmService {
     private CastMemberDto transformCast(TmdbCastMember member) {
         String profileUrl = member.profilePath() == null
                 ? null
-                :"https://image.tmdb.org/t/p/w185" + member.profilePath();
+                : imageUrl + "/w185" + member.profilePath();
         return new CastMemberDto(
                 member.name(),
                 member.character(),
@@ -116,7 +118,7 @@ public class FilmService {
         );
     }
 
-    public SearchResultDto populer() {
+    public PagedFilmResponse popular() {
         var answer = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/movie/popular")
@@ -129,7 +131,7 @@ public class FilmService {
                 .map(this::transform)
                 .toList();
 
-        return new SearchResultDto(
+        return new PagedFilmResponse(
                 answer.page(),
                 answer.totalPages(),
                 answer.totalResults(),

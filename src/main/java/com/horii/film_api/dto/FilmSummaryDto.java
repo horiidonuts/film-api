@@ -7,5 +7,4 @@ public record FilmSummaryDto(
         double avgScore,
         String releaseDate,
         String posterUrl
-) {
-}
+) {}

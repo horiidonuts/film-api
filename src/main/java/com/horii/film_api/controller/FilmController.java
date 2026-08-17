@@ -1,9 +1,9 @@
 package com.horii.film_api.controller;
 
 import com.horii.film_api.dto.FilmDetailDto;
-import com.horii.film_api.dto.SearchResultDto;
+import com.horii.film_api.dto.PagedFilmResponse;
+import com.horii.film_api.service.FavouriteService;
 import com.horii.film_api.service.FilmService;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,32 +11,37 @@ import jakarta.validation.constraints.NotBlank;
 
 @Validated
 @RestController
-@RequestMapping("/api/filmler")
+@RequestMapping("/api/films")
 public class FilmController {
 
     private final FilmService filmService;
+    private final FavouriteService favouriteService;
 
-    public FilmController(FilmService filmService) {
+    public FilmController(FilmService filmService, FavouriteService favouriteService) {
         this.filmService = filmService;
+        this.favouriteService = favouriteService;
     }
 
-    @GetMapping("/ara")
-    public ResponseEntity<SearchResultDto> ara(@RequestParam @NotBlank String query) {
-        return ResponseEntity.ok(filmService.ara(query));
+    @GetMapping("/search")
+    public ResponseEntity<PagedFilmResponse> search(@RequestParam @NotBlank String query) {
+        return ResponseEntity.ok(filmService.search(query));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<FilmDetailDto> detay(@PathVariable int id){
-        var film = filmService.detay(id);
-        if (film == null){
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<FilmDetailDto> detail(@PathVariable int id){
+        var film = filmService.detail(id);
         return ResponseEntity.ok(film);
     }
 
-    @GetMapping("/populer")
-    public ResponseEntity<SearchResultDto> populer() {
-        var film = filmService.populer();
+    @GetMapping("/popular")
+    public ResponseEntity<PagedFilmResponse> popular() {
+        var film = filmService.popular();
         return ResponseEntity.ok(film);
+    }
+
+    @DeleteMapping("/{filmId}")
+    public ResponseEntity<Void> delete(@PathVariable int filmId) {
+        favouriteService.delete(filmId);
+        return ResponseEntity.noContent().build();
     }
 }
