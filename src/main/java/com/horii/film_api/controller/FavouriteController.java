@@ -2,9 +2,7 @@ package com.horii.film_api.controller;
 
 
 import com.horii.film_api.dto.FavouriteDto;
-import com.horii.film_api.model.Favourite;
 import com.horii.film_api.service.FavouriteService;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

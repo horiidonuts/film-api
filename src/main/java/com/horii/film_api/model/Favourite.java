@@ -5,6 +5,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.Instant;
 
+@Document(collection = "favourites")
 public record Favourite(
         @Id String id,
         @Indexed(unique = true) int filmId,

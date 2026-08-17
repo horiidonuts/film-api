@@ -4,7 +4,6 @@ import com.horii.film_api.dto.FavouriteDto;
 import com.horii.film_api.dto.FilmDetailDto;
 import com.horii.film_api.model.Favourite;
 import com.horii.film_api.model.FavouriteRepository;
-import com.horii.film_api.service.FilmService;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 
