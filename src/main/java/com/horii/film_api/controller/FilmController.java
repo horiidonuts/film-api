@@ -15,11 +15,9 @@ import jakarta.validation.constraints.NotBlank;
 public class FilmController {
 
     private final FilmService filmService;
-    private final FavouriteService favouriteService;
 
     public FilmController(FilmService filmService, FavouriteService favouriteService) {
         this.filmService = filmService;
-        this.favouriteService = favouriteService;
     }
 
     @GetMapping("/search")
@@ -37,11 +35,5 @@ public class FilmController {
     public ResponseEntity<PagedFilmResponse> popular() {
         var film = filmService.popular();
         return ResponseEntity.ok(film);
-    }
-
-    @DeleteMapping("/{filmId}")
-    public ResponseEntity<Void> delete(@PathVariable int filmId) {
-        favouriteService.delete(filmId);
-        return ResponseEntity.noContent().build();
     }
 }

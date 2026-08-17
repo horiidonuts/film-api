@@ -6,6 +6,8 @@ import com.horii.film_api.model.Favourite;
 import com.horii.film_api.model.FavouriteRepository;
 import com.horii.film_api.service.FilmService;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+
 
 import java.time.Instant;
 import java.util.List;
@@ -15,10 +17,15 @@ public class FavouriteService {
 
     private final FavouriteRepository repository;
     private final FilmService filmService;
+    private final String imageUrl;
 
-    public FavouriteService(FavouriteRepository repository, FilmService filmService) {
+    public FavouriteService(
+            FavouriteRepository repository,
+            FilmService filmService,
+            @Value("${tmdb.image-base-url}") String imageUrl) {
         this.repository = repository;
         this.filmService = filmService;
+        this.imageUrl = imageUrl;
     }
 
     public FavouriteDto add(int id) {
@@ -44,7 +51,7 @@ public class FavouriteService {
     public FavouriteDto transformFavToFavDto(Favourite fav) {
         String posterUrl = fav.posterPath() == null
                 ? null
-                : "https://image.tmdb.org/t/p/w500" + fav.posterPath();
+                : imageUrl + "/w500" + fav.posterPath();
 
         return new FavouriteDto(
                 fav.filmId(),

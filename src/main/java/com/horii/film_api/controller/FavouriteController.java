@@ -31,4 +31,10 @@ public class FavouriteController {
         var favourite = favouriteService.add(filmId);
         return ResponseEntity.status(HttpStatus.CREATED).body(favourite);
     }
+
+    @DeleteMapping("/{filmId}")
+    public ResponseEntity<Void> delete(@PathVariable int filmId) {
+        favouriteService.delete(filmId);
+        return ResponseEntity.noContent().build();
+    }
 }

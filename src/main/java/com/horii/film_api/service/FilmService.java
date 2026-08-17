@@ -51,7 +51,7 @@ public class FilmService {
     private FilmSummaryDto transform(TmdbFilm film) {
         String posterUrl = film.posterPath() == null
                 ? null
-                : imageUrl + film.posterPath();
+                : imageUrl + "/w500" + film.posterPath();
 
         return new FilmSummaryDto(
                 film.id(),
