@@ -2,7 +2,6 @@ package com.horii.film_api.controller;
 
 import com.horii.film_api.dto.FilmDetailDto;
 import com.horii.film_api.dto.PagedFilmResponse;
-import com.horii.film_api.service.FavouriteService;
 import com.horii.film_api.service.FilmService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -16,7 +15,7 @@ public class FilmController {
 
     private final FilmService filmService;
 
-    public FilmController(FilmService filmService, FavouriteService favouriteService) {
+    public FilmController(FilmService filmService) {
         this.filmService = filmService;
     }
 
